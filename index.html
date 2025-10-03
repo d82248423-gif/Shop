@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Top-up Center</title>
+<style>
+  body { font-family:sans-serif; background:#fafafa; margin:0; }
+  .header { display:flex; align-items:center; padding:10px; background:#d32f2f; color:#fff; }
+  .header img { height:32px; margin-right:10px; }
+  .header h1 { font-size:16px; margin:0; }
+  .app { max-width:420px; margin:auto; padding:16px; }
+  .hidden { display:none; }
+  .game { padding:12px; margin:8px 0; border:1px solid #ccc; border-radius:8px; cursor:pointer; background:#fff; display:flex; align-items:center; }
+  .game img { width:32px; height:32px; margin-right:10px; }
+  .diamond { padding:10px; margin:8px 0; border:1px solid #ccc; border-radius:8px; cursor:pointer; }
+  .diamond.selected { border-color:red; background:#fff0f0; }
+  .pay-btn { margin-top:12px; padding:12px; border:none; border-radius:8px; background:red; color:#fff; font-weight:bold; cursor:pointer; width:100%; }
+  .method { margin:8px 0; }
+  .method label { display:block; margin:6px 0; cursor:pointer; }
+  .back-btn { margin-bottom:12px; cursor:pointer; color:blue; text-decoration:underline; }
+  .field { margin:10px 0; }
+  .field label { display:block; margin-bottom:4px; font-size:14px; }
+  .field input { width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; }
+  .qrcode { text-align:center; margin:12px 0; }
+  .qrcode img { width:200px; border:1px solid #ccc; border-radius:8px; }
+</style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/Garena_logo.png" id="headerLogo">
+    <h1 id="headerTitle">ศูนย์เติมเกมอย่างเป็นทางการ</h1>
+  </div>
+
+<div class="app">
+
+  <!-- หน้าเลือกเกม -->
+  <div id="pageGames">
+    <h2>เลือกเกม</h2>
+    <div class="game" data-game="Free Fire" data-logo="https://play-lh.googleusercontent.com/UbYgDq5t6cWfV2zZSkQ8YF2N3qszc-BWQTfRf6c2j6jY2eBoQ2iZzL7sYh5OED4J7A=s48">
+      <img src="https://play-lh.googleusercontent.com/UbYgDq5t6cWfV2zZSkQ8YF2N3qszc-BWQTfRf6c2j6jY2eBoQ2iZzL7sYh5OED4J7A=s48"> Free Fire
+    </div>
+    <div class="game" data-game="RoV" data-logo="https://play-lh.googleusercontent.com/5bR6XK7_HzV9sHskHD0M0dL0rjV9SlcQG6HdUo1mK7x4ZLqgWQ=s48">
+      <img src="https://play-lh.googleusercontent.com/5bR6XK7_HzV9sHskHD0M0dL0rjV9SlcQG6HdUo1mK7x4ZLqgWQ=s48"> RoV
+    </div>
+    <div class="game" data-game="Call of Duty" data-logo="https://play-lh.googleusercontent.com/VHV6KaqOxjZtloZMYyAj7d0c-jm-3f3A7yGgQ0KXgmbqJrrLGuDhFkYqJwRjYxM7JQ=s48">
+      <img src="https://play-lh.googleusercontent.com/VHV6KaqOxjZtloZMYyAj7d0c-jm-3f3A7yGgQ0KXgmbqJrrLGuDhFkYqJwRjYxM7JQ=s48"> Call of Duty
+    </div>
+  </div>
+
+  <!-- หน้าเลือกเพชร -->
+  <div id="pageDiamonds" class="hidden">
+    <div class="back-btn" id="backBtn">← กลับ</div>
+    <h2 id="gameTitle">เลือกแพ็กเกจ</h2>
+    <div class="diamond selected" data-value="💎 30">💎 30</div>
+    <div class="diamond" data-value="💎 137">💎 137</div>
+    <div class="diamond" data-value="💎 470">💎 470</div>
+
+    <h2>ช่องทางชำระ</h2>
+    <div class="method">
+      <label><input type="radio" name="paymethod" value="Wallet" checked> Wallet (ทรูวอเลท)</label>
+      <label><input type="radio" name="paymethod" value="Bank"> บัญชีธนาคาร</label>
+    </div>
+
+    <!-- ฟิลด์กรอกไอดี -->
+    <div class="field">
+      <label>ไอดีเกม / UID</label>
+      <input type="text" id="playerId" placeholder="กรอกไอดีผู้เล่น">
+    </div>
+
+    <!-- ฟิลด์กรอกข้อมูล -->
+    <div class="field" id="walletField">
+      <label>ใส่ลิงก์ซองทรู</label>
+      <input type="text" id="walletLink" placeholder="https://gift.truemoney.com/campaign/?v=...">
+    </div>
+
+    <div class="field hidden" id="bankField">
+      <label>สแกน QR พร้อมเพย์</label>
+      <div class="qrcode">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=0123456789" alt="QR พร้อมเพย์">
+        <p>หมายเลขพร้อมเพย์: <b>0123456789</b></p>
+      </div>
+    </div>
+
+    <button class="pay-btn" id="payBtn">ทำการชำระเงิน</button>
+  </div>
+
+</div>
+
+<script>
+  const pageGames = document.getElementById("pageGames");
+  const pageDiamonds = document.getElementById("pageDiamonds");
+  const gameTitle = document.getElementById("gameTitle");
+  const backBtn = document.getElementById("backBtn");
+  const payBtn = document.getElementById("payBtn");
+  const headerLogo = document.getElementById("headerLogo");
+  const headerTitle = document.getElementById("headerTitle");
+
+  let selectedGame = null;
+  let selectedDiamond = document.querySelector('.diamond.selected');
+
+  // เมื่อเลือกเกม
+  document.querySelectorAll('.game').forEach(g=>{
+    g.addEventListener('click',()=>{
+      selectedGame = g.dataset.game;
+      const logo = g.dataset.logo;
+      headerLogo.src = logo;
+      headerTitle.textContent = selectedGame;
+      gameTitle.textContent = "เลือกแพ็กเกจ (" + selectedGame + ")";
+      pageGames.classList.add("hidden");
+      pageDiamonds.classList.remove("hidden");
+    });
+  });
+
+  // ปุ่มย้อนกลับ
+  backBtn.addEventListener('click',()=>{
+    headerLogo.src = "https://upload.wikimedia.org/wikipedia/commons/6/69/Garena_logo.png";
+    headerTitle.textContent = "ศูนย์เติมเกมอย่างเป็นทางการ";
+    pageDiamonds.classList.add("hidden");
+    pageGames.classList.remove("hidden");
+  });
+
+  // เลือกเพชร
+  document.querySelectorAll('.diamond').forEach(d=>{
+    d.addEventListener('click',()=>{
+      document.querySelectorAll('.diamond').forEach(x=>x.classList.remove('selected'));
+      d.classList.add('selected');
+      selectedDiamond = d;
+    });
+  });
+
+  // เปลี่ยนช่องทางชำระ
+  document.querySelectorAll('input[name="paymethod"]').forEach(radio=>{
+    radio.addEventListener('change',()=>{
+      if(radio.value === "Wallet"){
+        document.getElementById("walletField").classList.remove("hidden");
+        document.getElementById("bankField").classList.add("hidden");
+      } else {
+        document.getElementById("bankField").classList.remove("hidden");
+        document.getElementById("walletField").classList.add("hidden");
+      }
+    });
+  });
+
+  // Discord Webhook
+  const DISCORD_WEBHOOK = "ใส่ลิงก์ Webhook ของคุณตรงนี้";
+
+  // กดชำระเงิน
+  payBtn.addEventListener('click', async ()=>{
+    const pkg = selectedDiamond.dataset.value;
+    const method = document.querySelector('input[name="paymethod"]:checked').value;
+    const playerId = document.getElementById("playerId").value || "ไม่กรอก";
+
+    let extra = "";
+    if(method === "Wallet"){
+      extra = document.getElementById("walletLink").value || "ไม่กรอก";
+    } else {
+      extra = "สแกน QR พร้อมเพย์ / เบอร์: 0123456789";
+    }
+
+    const payload = {
+      content: `📦 มีการสั่งซื้อ\n🎮 เกม: ${selectedGame}\n💎 แพ็กเกจ: ${pkg}\n🆔 ไอดี: ${playerId}\n💳 ช่องทาง: ${method}\n📌 ข้อมูล: ${extra}`
+    };
+
+    try {
+      await fetch(DISCORD_WEBHOOK, {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify(payload)
+      });
+      alert("ส่งข้อมูลไปยัง Discord แล้ว!");
+    } catch(e) {
+      alert("เกิดข้อผิดพลาด: " + e.message);
+    }
+  });
+</script>
+</body>
+</html>
